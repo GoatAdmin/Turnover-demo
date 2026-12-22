@@ -54,7 +54,7 @@ header>div{position:relative}header h1{font-size:30px;line-height:1.05;font-weig
 </div>
 <div class="bar2"><div class="row"><div class="seg" id="span"><button data-h="0">All</button><button data-h="24">24 hours</button><button data-h="168">7 days</button></div>
 <label class="tick"><input type="checkbox" id="fOpen">Open jobs only</label><span class="soft" id="count" aria-live="polite"></span></div>
-<div class="row"><button id="sheetBtn">24-hour sheet</button><button id="binBtn">Deleted jobs</button><button id="reset">Reset demo</button></div></div>
+<div class="row"><button id="sheetBtn">Shift report</button><button id="binBtn">Deleted jobs</button><button id="reset">Reset demo</button></div></div>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 24px 24px;align-items:start}
@@ -82,10 +82,12 @@ dialog{width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);padding
 .add{display:flex;gap:8px;margin-top:7px}.err{color:var(--redtext);font-weight:600;min-height:1.5em}
 .heads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.heads div{background:var(--tint);border-radius:10px;padding:12px;font-weight:600}.heads b{display:block;font-size:30px;line-height:1}
 .person{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.move{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--bg);padding:14px;border-radius:10px;margin-bottom:14px}.move .err{grid-column:1/-1;margin:-4px 0}@media(max-width:600px){.move{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.move>:first-child,.move>button{grid-column:1/-1}}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:var(--red);color:#fff}
+#sheet{width:min(860px,calc(100vw - 20px))}.opts{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:end;background:var(--bg);padding:14px;border-radius:10px;margin-bottom:14px}.opts .checks,.opts .soft{grid-column:1/-1}
+#sbody h3{background:var(--head);color:#fff;padding:.3em .7em;border-radius:6px;font-size:1.1em;margin:.9em 0 .3em;display:flex;justify-content:space-between}#sbody .it{padding:.4em .2em;border-bottom:1px solid var(--line);overflow-wrap:anywhere;break-inside:avoid}#sbody .rt{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:1.2em}
+@media(max-width:600px){.opts{grid-template-columns:1fr 1fr}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b0a0a;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}#toast:empty{display:none}#toast button{margin-left:14px;min-height:36px;background:var(--gold);border-color:var(--gold);color:#2b0a0a}
-@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:2px 0}}
-@media print{body>*:not(#sheet){display:none!important}dialog#sheet{position:absolute;inset:0 0 auto 0;margin:0;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;border-radius:0}dialog::backdrop{display:none}.dh{position:static!important}#sheet .dh button,#sheet .np{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}}
+@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}}
+@media print{body>*:not(#sheet){display:none!important}dialog#sheet{position:absolute;inset:0 0 auto 0;margin:0;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;border-radius:0}dialog::backdrop{display:none}.dh{position:static!important}#sheet .dh button,#sheet .np{display:none}:root{color-scheme:light!important}body{background:#fff}.dh{display:none!important}#sheet>div{padding:0!important}#sbody h3{break-after:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}@page{margin:.5in}
 </style>
 <dialog id="form" aria-labelledby="ft"><form id="f" novalidate>
 <div class="dh"><h2 id="ft">Log new entry</h2><button type="button" data-x>Close</button></div>
@@ -107,7 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <div class="w row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="save">Log entry</button></div>
 </div></form></dialog>
 <dialog id="roster" aria-labelledby="rt"><div class="dh"><h2 id="rt">Set shifts</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px"><form class="move" id="mv" novalidate><div><label class="lab" for="mp">Person</label><input id="mp" list="names" autocomplete="off" placeholder="Pick or type a new name"></div><div><label class="lab" for="ms">Shift</label><select id="ms"></select></div><div><label class="lab" for="md">Starting</label><input id="md" type="date"></div><button class="go">Set shift</button><p class="err" id="merr" role="alert"></p></form><div class="heads" id="heads"></div><input id="rq" type="search" placeholder="Search a person" aria-label="Search a person" style="margin:14px 0 6px"><div id="plist"></div></div></dialog>
-<dialog id="sheet" aria-labelledby="st"><div class="dh"><h2 id="st">Turnover, last 24 hours</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px" id="sbody"></div></dialog>
+<dialog id="sheet" aria-labelledby="st"><div class="dh"><h2 id="st">Shift report</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px"><div class="opts np"><div><label class="lab" for="rh">Time</label><select id="rh"><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option></select></div><div><label class="lab" for="ra">Aircraft</label><select id="ra"></select></div><button id="rprint">Print</button><button class="go" id="rslide">PowerPoint slide</button><div class="checks" id="rtypes"></div><p class="soft" id="rfit" role="status"></p></div><div id="sbody"></div></div></dialog>
 <dialog id="bin" aria-labelledby="bt"><div class="dh"><h2 id="bt">Deleted jobs</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px"><p class="soft">Deleted jobs are hidden, not erased. Restoring one brings back its replies and history.</p><div id="blist" style="margin-top:12px"></div></div></dialog>
 <dialog id="ask" aria-labelledby="at" style="width:min(440px,calc(100vw - 20px))"><div class="dh"><h2 id="at">Delete this job?</h2></div><div style="padding:18px 20px"><p id="askt" style="margin-bottom:18px;overflow-wrap:anywhere"></p><div class="row" style="justify-content:flex-end"><button type="button" data-x>Keep it</button><button type="button" class="go" id="yes">Delete</button></div></div></dialog>
 <div id="toast" role="status"></div>
@@ -171,13 +173,46 @@ function roster(){const q=$('rq').value.toLowerCase();$('heads').innerHTML=SHIFT
 $('plist').innerHTML=S.roster.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{const n=S.jobs.filter(j=>!j.del&&(j.people.includes(p.name)||j.replies.some(r=>r.people.includes(p.name)))).length,c=curI(p),now=Date.now(),tot={};
 const rows=p.shifts.map((s,k)=>{const end=p.shifts[k+1]?.from,d=Math.max(0,Math.round((Math.min(end||now,now)-s.from)/D));tot[s.shift]=(tot[s.shift]||0)+d;return`<div class="soft">${s.shift}: ${k>c?'starts '+day(s.from):day(s.from)+' to '+(end?day(end):'now')+', '+d+(d===1?' day':' days')}</div>`}).reverse().join('');
 return`<div class="person"><div class="row"><b>${esc(p.name)}</b><span class="pill">${nowShift(p)}</span><span class="soft">${n} ${n===1?'job':'jobs'}</span></div><button type="button" data-n="${esc(p.name)}">Change shift</button><div style="grid-column:1/-1">${rows}${p.shifts.length>1?`<div class="soft"><b>Total: ${Object.entries(tot).map(([k,d])=>k+' '+d+(d===1?' day':' days')).join(', ')}</b></div>`:''}</div></div>`}).join('')||'<p>No one by that name.</p>'}
-function sheet(){const n=Date.now(),m=S.jobs.filter(j=>!j.del&&(n-j.at<=D||j.replies.some(r=>n-r.at<=D)||j.log.some(l=>n-l[0]<=D))).sort((a,b)=>a.at-b.at);
-$('sbody').innerHTML=`<p>Repair & Reclamation. Made ${when(n)}. Made-up data.</p><p class="np soft" style="margin-bottom:12px">To print, open the page in its own tab and press Ctrl+P while this sheet is showing.</p><table><thead><tr><th style="width:14%">Aircraft</th><th style="width:28%">Job</th><th>Notes and responses</th><th style="width:12%">Status</th></tr></thead><tbody>${m.map(j=>`<tr><td><b>${esc(j.tail)}</b><br>${j.shift}</td><td><b>${esc(j.title)}</b>${j.jcn?'<br>JCN '+esc(j.jcn):''}${j.etic?'<br>ETIC '+when(j.etic):''}</td><td>${esc(j.notes)}${j.replies.map(r=>`<br><b>${r.shift}, ${esc(r.by)}:</b> ${esc(r.text)}`).join('')}</td><td>${j.status}</td></tr>`).join('')}</tbody></table>`;$('sheet').showModal()}
-function setup(){$('fTail').innerHTML=opts(TAILS,'All aircraft');$('fType').innerHTML=opts(TYPES,'All types');$('fShift').innerHTML=opts(SHIFTS,'All shifts');const y=new Date().getFullYear();$('fYear').innerHTML=opts([y,y-1,y-2],'All years');$('fYear').value=y;
+// Shift report: what each shift did, for paper (up to 2 pages) and for one slide.
+const shiftAt=(name,t)=>{const p=S.roster.find(p=>p.name===name);if(!p)return'';const i=p.shifts.findLastIndex(s=>s.from<=t);return p.shifts[Math.max(0,i)].shift};
+const cut=(t,n)=>t.length<=n?t:t.slice(0,n).replace(/\s+\S*$/,'').replace(/[.,;]+$/,'')+'…';
+function report(){const n=Date.now(),h=+$('rh').value*H,air=$('ra').value,ty=[...document.querySelectorAll('#rtypes input:checked')].map(c=>c.value),inT=t=>n-t<=h;
+const jobs=S.jobs.filter(j=>!j.del&&ty.includes(j.type)&&(!air||j.tail===air)).sort((a,b)=>a.tail.localeCompare(b.tail)||a.at-b.at);
+return{air,ty,h,open:jobs.filter(j=>j.status==='INW').length,shifts:SHIFTS.map(sh=>({sh,items:jobs.map(j=>{const acts=[];
+if(j.shift===sh&&inT(j.at))acts.push([j.at,'Found',j.notes,j.by]);
+j.replies.forEach(r=>{if(r.shift===sh&&inT(r.at))acts.push([r.at,'Did',r.text,r.people])});
+j.log.forEach(l=>{if((l[1]==='C/W'||l[1]==='Reopened')&&inT(l[0])&&(shiftAt(l[2],l[0])||j.shift)===sh)acts.push([l[0],l[1],'',l[2]])});
+return{j,acts:acts.sort((a,b)=>a[0]-b[0])}}).filter(x=>x.acts.length)}))}}
+const span=()=>$('rh').selectedOptions[0].text.toLowerCase(),scope=R=>(R.air||'All aircraft')+', '+(R.ty.length===TYPES.length?'all job types':R.ty.join(', ')||'no job types');
+const body=(R,max)=>`<div class="rt"><span>R&amp;R shift report, ${span()}</span><span>${R.open} still open</span></div><p>${esc(scope(R))}. Made ${when(Date.now())}. Made-up data.</p>`+R.shifts.map(g=>`<h3><span>${g.sh}</span><span>${g.items.length} ${g.items.length===1?'job':'jobs'}</span></h3>${g.items.map(({j,acts})=>`<div class="it"><b>${esc(j.tail)} ${esc(j.title)}</b> (${esc(j.type)}, ${j.status}${j.jcn?', JCN '+esc(j.jcn):''}${j.etic&&j.status==='INW'?', ETIC '+when(j.etic):''})${acts.map(a=>`<div><b>${a[1]}${a[2]?':':''}</b> ${esc(cut(a[2],max))} <i>${esc(a[3])}, ${hm(a[0])}${R.h>D?' '+day(a[0]).slice(0,-5):''}</i></div>`).join('')}</div>`).join('')||'<div class="it">Nothing logged.</div>'}`).join('');
+function sheet(){if(!$('sheet').open)$('sheet').showModal();const R=report(),el=$('sbody'),t=document.createElement('div');t.style.cssText='position:absolute;left:-9999px;top:0;width:690px';el.replaceWith(t);t.id='sbody';let pages=1,lv;
+for(lv of[[9999,14.5],[220,14],[110,13.4]]){t.style.fontSize=lv[1]+'px';t.innerHTML=body(R,lv[0]);pages=Math.ceil(t.scrollHeight/900);if(pages<=2)break}
+t.style.cssText='font-size:'+lv[1]+'px;line-height:1.4';
+$('rfit').textContent=(pages>2?`About ${pages} pages. Pick one aircraft, fewer job types or a shorter time to fit on 2.`:`Fits on ${pages} ${pages===1?'page':'pages'}.`)+(lv[0]<999?' Long notes are shortened.':'')}
+const lib=()=>window.PptxGenJS?Promise.resolve():new Promise((ok,no)=>{const c=document.createElement('script');c.src='pptxgen.bundle.js';c.onload=ok;c.onerror=no;document.head.append(c)});
+function slide(R){const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.title='R&R shift report';const s=P.addSlide(),F='Calibri',W=4.05,TOP=1.62,HT=5.2;s.background={color:'F4F1F1'};
+s.addShape('rect',{x:0,y:0,w:13.33,h:.95,fill:{color:'5C1414'}});
+s.addText('R&R shift report, '+span(),{x:.35,y:.1,w:8.6,h:.75,fontFace:F,fontSize:28,bold:true,color:'F2C14E',margin:0,valign:'middle'});
+s.addText(R.open+' still open',{x:9.2,y:.1,w:3.78,h:.75,fontFace:F,fontSize:22,bold:true,color:'FFFFFF',align:'right',margin:0,valign:'middle'});
+let left=0;R.shifts.forEach((g,i)=>{const x=.35+i*(W+.24);s.addShape('rect',{x,y:1.1,w:W,h:TOP+HT-1.1,fill:{color:'FFFFFF'},line:{color:'DCCDCD',width:1}});
+s.addText(`${g.sh}: ${g.items.length} ${g.items.length===1?'job':'jobs'}`,{x,y:1.1,w:W,h:.45,fontFace:F,fontSize:18,bold:true,color:'FFFFFF',fill:{color:'B22222'},margin:7,valign:'middle'});
+const lines=(it,max)=>[[`${it.j.tail==='N/A'?it.j.type:it.j.tail}: ${it.j.title} (${it.j.status})`,true],...it.acts.map(a=>[a[1]+(a[2]?': '+cut(a[2],max):'')+' ('+a[3].split(/[,;]/)[0]+(/[,;]/.test(a[3])?' +'+(a[3].split(/[,;]/).length-1):'')+')',false])];
+const high=(its,f,max)=>its.reduce((n,it)=>n+lines(it,max).reduce((m,l)=>m+Math.ceil(l[0].length/((W-.25)*72/(f*(l[1]?.49:.45)))),0)*f*1.2+f*.5,0)/72;
+let f,max,its=g.items;for([f,max]of[[16,300],[14,300],[13,160],[12,110],[11,75]])if(high(its,f,max)<=HT-.3)break;
+while(its.length>1&&high(its,f,max)>HT-.3)its=its.slice(0,-1);const more=g.items.length-its.length;left+=more;
+const runs=its.flatMap(it=>lines(it,max).map((l,k,a)=>({text:l[0],options:{bold:l[1],color:l[1]?'5C1414':'2B0A0A',breakLine:true,paraSpaceAfter:k===a.length-1?f*.5:0}})));
+if(more)runs.push({text:`+${more} more, see the printed report`,options:{bold:true,color:'B22222'}});
+s.addText(runs.length?runs:[{text:'Nothing logged.',options:{color:'685656'}}],{x,y:TOP,w:W,h:HT-.02,fontFace:F,fontSize:f,valign:'top',margin:7})});
+s.addText(`${scope(R)}. Made ${when(Date.now())}. Made-up data.`,{x:.35,y:6.95,w:12.63,h:.35,fontFace:F,fontSize:12,color:'685656',margin:0});return[P,left]}
+$('rprint').onclick=()=>window.print();
+$('rslide').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Making slide';try{await lib();const[P,left]=slide(report());await P.writeFile({fileName:'Shift report '+local(Date.now()).slice(0,10)+'.pptx'});$('rfit').textContent='Slide downloaded.'+(left?` ${left} ${left===1?'job':'jobs'} didn't fit and ${left===1?'is':'are'} noted on the slide.`:'')}catch{$('rfit').textContent="The slide couldn't be made here. Print instead."}b.disabled=false;b.textContent='PowerPoint slide'};
+function setup(){$('fTail').innerHTML=opts(TAILS,'All aircraft');$('fType').innerHTML=opts(TYPES,'All types');$('ra').innerHTML=opts(TAILS,'All aircraft');$('fShift').innerHTML=opts(SHIFTS,'All shifts');const y=new Date().getFullYear();$('fYear').innerHTML=opts([y,y-1,y-2],'All years');$('fYear').value=y;
 names()}
 function names(){$('me').innerHTML=opts(S.roster.map(p=>p.name));$('me').value=S.me;$('names').innerHTML=S.roster.map(p=>`<option value="${esc(p.name)}">`).join('')}
 $('tail').innerHTML=opts(TAILS,'Select');$('shift').innerHTML=opts(SHIFTS,'Select');$('type').innerHTML=opts(TYPES,'Select');
 $('quick').innerHTML=QUICK.map(c=>`<button type="button">${c}</button>`).join('');$('fchecks').innerHTML=CHECKS.map((c,i)=>`<label class="tick"><input type="checkbox" id="ck${i}">${esc(c)}</label>`).join('');
+$('rtypes').innerHTML=TYPES.map((t,i)=>`<label class="tick"><input type="checkbox" id="rt${i}" value="${esc(t)}" checked>${esc(t)}</label>`).join('');
+['rh','ra','rtypes'].forEach(i=>$(i).addEventListener('change',sheet));
 ['q','fTail','fType','fShift','fYear','fOpen'].forEach(i=>$(i).addEventListener('input',list));
 $('span').onclick=e=>{const b=e.target.closest('button');if(b){hours=+b.dataset.h;list()}};
 let delId=0;const shut=()=>{document.querySelector('.menu')?.remove();document.querySelectorAll('.dots').forEach(d=>d.setAttribute('aria-expanded',false))};
@@ -202,7 +237,7 @@ if(a==='noreply')replying=false;
 if(a==='post'){const t=$('rx').value.trim();if(!t){toast('Type what you did first');$('rx').focus();return}j.replies.push({at:Date.now(),shift:$('rs').value,by:S.me,people:$('rp').value.trim()||S.me,text:t});replying=false;toast('Response posted')}
 save();list()};
 $('detail').onchange=e=>{const c=e.target.dataset.c;if(c===undefined)return;S.jobs.find(j=>j.id===sel).checks[c]=e.target.checked?1:0;save();const b=$('list').querySelector('[aria-current=true] .soft');if(b)b.firstChild.textContent=b.firstChild.textContent.replace(/\d\/\d(?= checks)/,done(S.jobs.find(j=>j.id===sel)))};
-$('type').onchange=formChecks;$('new').onclick=()=>openForm();$('rosterBtn').onclick=()=>{$('rq').value='';$('merr').textContent='';$('md').value=local(Date.now()).slice(0,10);roster();$('roster').showModal()};$('sheetBtn').onclick=sheet;
+$('type').onchange=formChecks;$('new').onclick=()=>openForm();$('rosterBtn').onclick=()=>{$('rq').value='';$('merr').textContent='';$('md').value=local(Date.now()).slice(0,10);roster();$('roster').showModal()};$('sheetBtn').onclick=()=>sheet();
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Click again to reset';setTimeout(()=>{sure=0;e.target.textContent='Reset demo'},3000);return}sure=0;e.target.textContent='Reset demo';S=sample();draft=null;sel=1;hours=0;$('q').value='';$('fOpen').checked=false;save();setup();list();toast('Demo reset')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)$('notes').value=($('notes').value.trim()+' '+b.textContent+'.').trim()};
