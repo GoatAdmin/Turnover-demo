@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R&R turnover log demo</title>
+<meta name="claude:search" content="A working demo of a red aircraft maintenance turnover log with made-up data. Filter jobs by aircraft, type, shift, year and time, open and close jobs, reply by shift, log new entries, view a shift roster and a 24-hour print sheet. Also called a shift handover log or pass-on log.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1f1,#170d0d);--card:light-dark(#fff,#231616);--ink:light-dark(#2b0a0a,#f7eaea);--soft:light-dark(#685656,#c5adad);--line:light-dark(#dccdcd,#4b3131);--tint:light-dark(#f8e6e6,#3c1f1f);--head:#5c1414;--red:light-dark(#b22222,#c93434);--redtext:light-dark(#a51d1d,#ff9d9d);--gold:#f2c14e;--tail:light-dark(#2b0a0a,#0c0505);--open:light-dark(#fbeccb,#4d3812);--opent:light-dark(#623b04,#ffdc93);--done:light-dark(#e2f0d8,#243d1a);--donet:light-dark(#24500d,#c0e8a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;cursor:pointer}
+button:hover{background:var(--tint)}button.go{background:var(--red);border-color:var(--red);color:#fff}button.go:hover{background:#8e1a1a}
+input,select,textarea{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background-color:var(--card)}
+select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23988' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+select:hover,input:hover,textarea:hover{border-color:var(--redtext)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.tail{background:var(--tail);color:#fff;font:700 14px/1 Consolas,"Courier New",monospace;padding:7px 9px;border-radius:6px;white-space:nowrap}
+.pill{font-size:13px;line-height:1.3;padding:3px 10px;border-radius:99px;background:var(--tint);white-space:nowrap}
+.INW{background:var(--open);color:var(--opent);font-weight:700}.CW{background:var(--done);color:var(--donet);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.soft{color:var(--soft);font-size:13px}.late{color:var(--redtext);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:var(--gold);color:#2b0a0a;padding:6px 20px;font-size:13px;font-weight:600;text-align:center}
+header{position:relative;overflow:hidden;background:var(--head);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+header svg{position:absolute;left:50%;top:-6px;width:560px;height:118px;transform:translateX(-50%);fill:#7b2424;pointer-events:none}
+header>div{position:relative}header h1{font-size:30px;line-height:1.05;font-weight:800;color:var(--gold)}
+.who{display:flex;gap:8px;align-items:end}.who button{min-height:42px;background:var(--gold);border-color:var(--gold);color:#2b0a0a;white-space:nowrap}.who button:hover{background:#ffd774}header label{font-size:13px;display:block}header select{background-color:#451010;border-color:#8d3c3c;color:#fff;width:180px}
+@media(max-width:600px){header{padding:14px 16px}header h1{font-size:25px}header select{width:128px}.who{flex-direction:column;align-items:stretch}}
+</style>
+<div class="demo">Demo with made-up data. Don't enter real aircraft, names or jobs.</div>
+<header>
+<svg viewBox="0 0 560 118" aria-hidden="true"><path d="M276 4h8l3 32h-14zM238 6h84v5h-84zM8 47l232-8h80l232 8v4l-212 11H220L8 51z"/><circle cx="280" cy="62" r="34"/><circle cx="196" cy="66" r="12"/><circle cx="120" cy="62" r="11"/><circle cx="364" cy="66" r="12"/><circle cx="440" cy="62" r="11"/><path d="M256 94h12v14h-12zM292 94h12v14h-12z"/><path d="M262 50h36l-5 10h-26z" fill="#5c1414"/></svg>
+<div><p>Repair &amp; Reclamation</p><h1>Turnover log</h1></div>
+<div class="who"><div><label for="me">Acting as</label><select id="me"></select></div><button id="rosterBtn">Set shifts</button></div>
+</header>
+
+<style>
+.bar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(110px,1fr)) auto;gap:10px}
+.bar2{padding:12px 24px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--red);color:#fff}
+.tick{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.tick input{width:18px;min-height:18px;height:18px;margin:0;accent-color:#b22222;flex:none}
+@media(max-width:1000px){.bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px}.bar>:first-child,.bar>:last-child{grid-column:1/-1}.bar2{padding:12px 16px 0}}
+</style>
+<div class="bar">
+<input id="q" type="search" placeholder="Search discrepancy, JCN or name" aria-label="Search">
+<select id="fTail" aria-label="Aircraft"></select><select id="fType" aria-label="MX type"></select><select id="fShift" aria-label="Shift"></select><select id="fYear" aria-label="Year"></select>
+<button class="go" id="new">+ New entry</button>
+</div>
+<div class="bar2"><div class="row"><div class="seg" id="span"><button data-h="0">All</button><button data-h="24">24 hours</button><button data-h="168">7 days</button></div>
+<label class="tick"><input type="checkbox" id="fOpen">Open jobs only</label><span class="soft" id="count" aria-live="polite"></span></div>
+<div class="row"><button id="sheetBtn">24-hour sheet</button><button id="reset">Reset demo</button></div></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 24px 24px;align-items:start}
+#list{display:grid;gap:8px}.job{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;font-weight:400;border-radius:10px}
+.job[aria-current=true]{background:var(--tint);border-color:var(--redtext)}.job b{display:block;font-size:16px;line-height:1.3;margin:7px 0 2px}
+#detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+#detail h2{font-size:25px;line-height:1.15;margin:14px 0}.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0 0 16px}dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.notes{border-top:1px solid var(--line);padding:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}.checks{display:flex;flex-wrap:wrap;gap:4px 20px}
+.resp{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere}#detail h3{font-size:17px}
+.replybox{display:grid;gap:10px;background:var(--bg);padding:14px;border-radius:10px;margin-top:10px}.hist{margin:18px 0 0;font-size:13px;color:var(--soft)}
+#back{display:none}
+@media(min-width:900px){#list{max-height:calc(100vh - 250px);min-height:440px;overflow:auto;padding:2px}#detail{max-height:calc(100vh - 250px);min-height:440px;overflow:auto}}
+@media(max-width:899px){main{grid-template-columns:minmax(0,1fr);padding:14px 16px}#detail{display:none}.show #detail{display:block}.show #list,body:has(.show) .bar,body:has(.show) .bar2{display:none}#back{display:inline-block;margin-bottom:12px}}
+</style>
+<main id="main"><div id="list"></div><section id="detail" aria-label="Job details"></section></main>
+
+<style>
+dialog{width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:14px;background:var(--card);color:var(--ink);overflow:auto}dialog::backdrop{background:#1c0606b0}
+.dh{position:sticky;top:0;z-index:2;background:var(--head);color:var(--gold);padding:12px 20px;display:flex;justify-content:space-between;align-items:center}.dh h2{font-size:21px}.dh button{background:none;border-color:#8d3c3c;color:#fff}
+.db{padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.db>.w{grid-column:1/-1}.lab{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.lab i{font-weight:400;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:36px;border-radius:99px;background:var(--tint);font-size:14px;font-weight:500}.chips .p{background:var(--head);color:#fff}
+.add{display:flex;gap:8px;margin-top:7px}.err{color:var(--redtext);font-weight:600;min-height:1.5em}
+.heads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.heads div{background:var(--tint);border-radius:10px;padding:12px;font-weight:600}.heads b{display:block;font-size:30px;line-height:1}
+.person{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.move{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--bg);padding:14px;border-radius:10px;margin-bottom:14px}.move .err{grid-column:1/-1;margin:-4px 0}@media(max-width:600px){.move{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.move>:first-child,.move>button{grid-column:1/-1}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b0a0a;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}#toast:empty{display:none}
+@media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:2px 0}}
+@media print{body>*:not(#sheet){display:none!important}dialog#sheet{position:absolute;inset:0 0 auto 0;margin:0;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;border-radius:0}dialog::backdrop{display:none}.dh{position:static!important}#sheet .dh button,#sheet .np{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}}
+</style>
+<dialog id="form" aria-labelledby="ft"><form id="f" novalidate>
+<div class="dh"><h2 id="ft">Log new entry</h2><button type="button" data-x>Close</button></div>
+<div class="db">
+<div><label class="lab" for="tail">Aircraft *</label><select id="tail"></select></div>
+<div><label class="lab" for="shift">Shift * <i>(from roster)</i></label><select id="shift"></select></div>
+<div><label class="lab" for="type">MX type *</label><select id="type"></select></div>
+<div><label class="lab" for="loc">Location</label><input id="loc" placeholder="e.g. Spot 4"></div>
+<div class="w"><label class="lab" for="title">Discrepancy *</label><input id="title" maxlength="140" placeholder="e.g. #2 eng oil pressure fluctuating at idle"></div>
+<div class="w"><span class="lab">Quick add to notes</span><div class="chips" id="quick"></div></div>
+<div class="w"><label class="lab" for="notes">Notes *</label><textarea id="notes" rows="4" placeholder="What was found, troubleshooting steps, FI/TO refs, where you left off"></textarea></div>
+<div class="w checks" id="fchecks"></div>
+<div><label class="lab" for="jcn">JCN <i>(optional)</i></label><input id="jcn" maxlength="20" placeholder="Keep the dash on WCE jobs"></div>
+<div><label class="lab" for="etic">ETIC <i>(optional)</i></label><input id="etic" type="datetime-local"></div>
+<div class="w"><label class="lab" for="pname">Personnel</label><div class="chips" id="people"></div><div class="add"><input id="pname" list="names" placeholder="Search or type a name"><button type="button" id="padd">Add</button></div><datalist id="names"></datalist></div>
+<div><label class="lab" for="files">Photos or files <i>(demo keeps names only)</i></label><input id="files" type="file" multiple></div>
+<div><label class="tick" style="margin-top:22px"><input type="checkbox" id="pin">Pin to top</label></div>
+<p class="w err" id="ferr" role="alert"></p>
+<div class="w row" style="justify-content:flex-end"><button type="button" data-x>Cancel</button><button class="go" id="save">Log entry</button></div>
+</div></form></dialog>
+<dialog id="roster" aria-labelledby="rt"><div class="dh"><h2 id="rt">Set shifts</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px"><form class="move" id="mv" novalidate><div><label class="lab" for="mp">Person</label><input id="mp" list="names" autocomplete="off" placeholder="Pick or type a new name"></div><div><label class="lab" for="ms">Shift</label><select id="ms"></select></div><div><label class="lab" for="md">Starting</label><input id="md" type="date"></div><button class="go">Set shift</button><p class="err" id="merr" role="alert"></p></form><div class="heads" id="heads"></div><input id="rq" type="search" placeholder="Search a person" aria-label="Search a person" style="margin:14px 0 6px"><div id="plist"></div></div></dialog>
+<dialog id="sheet" aria-labelledby="st"><div class="dh"><h2 id="st">Turnover, last 24 hours</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px" id="sbody"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const TAILS=['12-3456','12-7890','13-1111','14-2222','N/A'],TYPES=['Side Quest','W&T','ISO','Red Ball','Other'],SHIFTS=['Days','Swings','Mids'];
+const CHECKS=['G081','Forms','Digital 350','Paper tags','W&T slides'],QUICK=['Launched','Recovered','60 Hour C/W','120 Hour C/W','360 Hour C/W','600 Hour C/W','Ran engines','FI open'];
+const KEY='rr-turnover-v1',H=36e5,D=24*H;
+const two=n=>String(n).padStart(2,'0'),M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const day=t=>{const d=new Date(t);return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear()},hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())},when=t=>hm(t)+', '+day(t);
+const local=t=>{if(!t)return'';const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'T'+hm(t)};
+function sample(){const n=Date.now(),j=(id,h,tail,type,shift,title,notes,by,x={})=>({id,at:n-h*H,tail,type,shift,title,notes,by,status:'INW',jcn:'',etic:0,loc:'',people:[by],checks:[0,0,0,0,0],files:[],pin:false,replies:[],log:[[n-h*H,'Opened',by]],...x});
+const cw=(h,o,by,by2)=>({status:'C/W',log:[[n-o*H,'Opened',by],[n-h*H,'C/W',by2]]});
+return{me:'SrA Pike',jobs:[
+j(1,6,'12-3456','Red Ball','Days','#2 eng oil pressure fluctuating at idle','Oil pressure moved between 38 and 46 PSI at idle during the ground run. No chip light and no visible leaks. Suspect transmitter over pump. FI open, do not run pending TS.','SSgt Harlow',{jcn:'261221-0042',etic:n-H,loc:'Spot 4',pin:true,checks:[1,1,0,0,0],people:['SSgt Harlow','SrA Pike'],replies:[{at:n-4*H,shift:'Swings',by:'SSgt Kerr',people:'SSgt Kerr, SrA Lowe',text:'Bench checked the transmitter, out of tolerance. R2 transmitter and ran the engine, pressure steady. Needs a final ops check.'},{at:n-2*H,shift:'Mids',by:'A1C Dunn',people:'A1C Dunn',text:'Ops check good through full power, no leaks after the run. Cowls closed. FI ready to clear pending QA.'}]}),
+j(2,10,'14-2222','Red Ball','Swings','Fuel seep at #1 pylon drain','Seep found on BPO. Drip pan in place and fuels shop notified.','SSgt Kerr',{jcn:'261221-0017-1',etic:n+8*H,loc:'Spot 9',checks:[0,1,0,0,0]}),
+j(3,20,'12-7890','W&T','Swings','#3 main tire worn to limits','Worn to limits on post-flight. Replaced, torqued and safetied.','SrA Lowe',{...cw(17,20,'SrA Lowe','SSgt Kerr'),loc:'Hangar 2',checks:[1,1,1,1,1],people:['SrA Lowe','SSgt Kerr']}),
+j(4,30,'12-3456','Other','Mids','Cargo door seal lifting at aft edge','Seal lifting about four inches. Cleaned and re-bonded, curing until day shift.','A1C Dunn',{etic:n+20*H,loc:'Spot 4'}),
+j(5,50,'13-1111','ISO','Days','ISO panels off, waiting on inspector','Panels removed per workcards and bagged by zone. Inspector due for the next look.','TSgt Voss',{jcn:'261220-0103',etic:n+60*H,loc:'ISO dock',checks:[1,0,0,0,0],people:['TSgt Voss','SrA Pike']}),
+j(6,75,'N/A','Side Quest','Mids','Toolbox 4 and 7 recount','Recounted both boxes, everything accounted for.','A1C Dunn',cw(73,75,'A1C Dunn','A1C Dunn')),
+j(7,200,'13-1111','W&T','Days','Nose tire low on preflight','Serviced to spec and leak check good.','SrA Pike',{...cw(199,200,'SrA Pike','SrA Pike'),checks:[1,1,0,0,1]}),
+j(8,380*24,'14-2222','Other','Days','Crew entry ladder latch stiff','Cleaned and lubed the latch, operates freely.','TSgt Voss',cw(379*24,380*24,'TSgt Voss','TSgt Voss'))],
+roster:[['TSgt Voss',[['Days',400]]],['SSgt Harlow',[['Mids',300],['Days',90]]],['SrA Pike',[['Swings',200],['Days',45]]],['SSgt Kerr',[['Swings',150]]],['SrA Lowe',[['Days',210],['Swings',60]]],['A1C Dunn',[['Mids',120]]]].map(([name,s])=>({name,shifts:s.map(([shift,d])=>({shift,from:n-d*D}))}))}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.jobs)S=sample();
+let sel=S.jobs[0]?.id,hours=0,replying=false,editId=0,ppl=[],draft=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
+const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
+const curI=p=>Math.max(0,p.shifts.findLastIndex(s=>s.from<=Date.now())),nowShift=p=>p.shifts[curI(p)].shift,myShift=()=>{const p=S.roster.find(p=>p.name===S.me);return p?nowShift(p):'Days'};
+const pillS=j=>`<span class="pill ${j.status==='INW'?'INW':'CW'}">${j.status}</span>`,done=j=>j.checks.filter(Boolean).length;
+const last=j=>{const l=j.log.filter(x=>x[1]!=='Edited').pop();return l[1]+' '+when(l[0])+' by '+l[2]};
+function match(){const q=$('q').value.trim().toLowerCase(),n=Date.now();return S.jobs.filter(j=>(!$('fTail').value||j.tail===$('fTail').value)&&(!$('fType').value||j.type===$('fType').value)&&(!$('fShift').value||j.shift===$('fShift').value)&&(!$('fYear').value||String(new Date(j.at).getFullYear())===$('fYear').value)&&(!hours||n-j.at<=hours*H)&&(!$('fOpen').checked||j.status==='INW')&&(!q||[j.title,j.jcn,j.notes,j.by,...j.people,...j.replies.flatMap(r=>[r.by,r.people,r.text])].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.pin&&b.status==='INW')-(a.pin&&a.status==='INW')||b.at-a.at)}
+function list(){const m=match(),fs=$('fShift').value,open=m.filter(j=>j.status==='INW').length;
+if(!m.some(j=>j.id===sel)){sel=m[0]?.id;replying=false}
+$('count').textContent=`${m.length} ${m.length===1?'job':'jobs'}, ${open} open`+(fs?`. ${S.roster.filter(p=>nowShift(p)===fs).length} on the ${fs} roster`:'');
+document.querySelectorAll('#span button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===hours));
+$('list').innerHTML=m.map(j=>`<button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}${j.pin&&j.status==='INW'?'<span class="late">Pinned</span>':''}</span><b>${esc(j.title)}</b><span class="soft">${j.jcn?'JCN '+esc(j.jcn)+' · ':''}${done(j)}/5 checks · ${j.replies.length} ${j.replies.length===1?'reply':'replies'}<br>${esc(last(j))}</span></button>`).join('')||'<p style="padding:24px 4px">No jobs match these filters.</p>';detail()}
+function detail(){const j=S.jobs.find(j=>j.id===sel),el=$('detail');if(!j){el.innerHTML='<button id="back">Back to list</button><p>Pick a job to see its details.</p>';return}
+const late=j.etic&&j.etic<Date.now()&&j.status==='INW';
+el.innerHTML=`<button id="back">Back to list</button><div class="top"><div class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}</div><div class="row"><button data-a="edit">Edit</button>${j.status==='INW'?'<button class="go" data-a="close">Close (C/W)</button>':'<button data-a="reopen">Reopen</button>'}</div></div>
+<h2>${esc(j.title)}</h2><dl><div><dt>JCN</dt><dd>${esc(j.jcn)||'None'}</dd></div><div><dt>Opened</dt><dd>${when(j.log[0][0])}<br>${esc(j.log[0][2])}</dd></div><div><dt>ETIC</dt><dd class="${late?'late':''}">${j.etic?when(j.etic)+(late?' (past due)':''):'None'}</dd></div><div><dt>Location</dt><dd>${esc(j.loc)||'None'}</dd></div><div><dt>Personnel</dt><dd>${esc(j.people.join(', '))||'None'}</dd></div>${j.files.length?`<div><dt>Files</dt><dd>${esc(j.files.join(', '))}</dd></div>`:''}</dl>
+<div class="notes">${esc(j.notes)}</div><div class="checks">${CHECKS.map((c,i)=>`<label class="tick"><input type="checkbox" data-c="${i}" ${j.checks[i]?'checked':''}>${esc(c)}</label>`).join('')}</div>
+<div class="top" style="margin-top:18px"><h3>Responses (${j.replies.length})</h3>${replying?'':'<button class="go" data-a="reply">Reply</button>'}</div>
+${replying?`<div class="replybox"><div class="row" style="flex-wrap:nowrap"><select id="rs" aria-label="Shift" style="width:120px;flex:none">${opts(SHIFTS)}</select><input id="rp" aria-label="Who worked it" placeholder="Who worked it" value="${esc(S.me)}"></div><textarea id="rx" rows="3" aria-label="Response" placeholder="What you did or found"></textarea><div class="row"><button class="go" data-a="post">Post</button><button data-a="noreply">Cancel</button></div></div>`:''}
+${j.replies.map(r=>`<div class="resp"><b>${r.shift}, ${esc(r.by)}</b><p>${esc(r.text)}</p><span class="soft">Worked by ${esc(r.people)} at ${when(r.at)}</span></div>`).join('')}
+<div class="hist"><b>History</b>${j.log.map(l=>`<div>${when(l[0])}: ${l[1]} by ${esc(l[2])}</div>`).join('')}</div>`;
+if(replying)$('rs').value=myShift()}
+function drawPeople(){$('people').innerHTML=ppl.map((p,i)=>`<button type="button" class="p" data-i="${i}" aria-label="Remove ${esc(p)}">${esc(p)} ×</button>`).join('')}
+const fields=['tail','shift','type','loc','title','notes','jcn','etic'];
+const readForm=()=>({...Object.fromEntries(fields.map(k=>[k,$(k).value])),checks:[...document.querySelectorAll('#fchecks input')].map(c=>c.checked?1:0),pin:$('pin').checked,ppl:[...ppl]});
+function openForm(j){editId=j?.id||0;$('f').reset();$('ferr').textContent='';$('ft').textContent=j?'Edit entry':'Log new entry';$('save').textContent=j?'Save changes':'Log entry';
+const v=j?{...j,etic:local(j.etic),ppl:[...j.people]}:draft||{shift:myShift(),checks:[],ppl:[S.me]};
+fields.forEach(k=>$(k).value=v[k]||'');$('pin').checked=!!v.pin;ppl=v.ppl;document.querySelectorAll('#fchecks input').forEach((c,i)=>c.checked=!!v.checks[i]);drawPeople();if(!$('form').open)$('form').showModal()}
+const addP=()=>{const v=$('pname').value.trim();if(v&&!ppl.includes(v))ppl.push(v);$('pname').value='';drawPeople()};
+function roster(){const q=$('rq').value.toLowerCase();$('heads').innerHTML=SHIFTS.map(s=>`<div><b>${S.roster.filter(p=>nowShift(p)===s).length}</b>${s}</div>`).join('');
+$('plist').innerHTML=S.roster.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{const n=S.jobs.filter(j=>j.people.includes(p.name)||j.replies.some(r=>r.people.includes(p.name))).length,c=curI(p),now=Date.now(),tot={};
+const rows=p.shifts.map((s,k)=>{const end=p.shifts[k+1]?.from,d=Math.max(0,Math.round((Math.min(end||now,now)-s.from)/D));tot[s.shift]=(tot[s.shift]||0)+d;return`<div class="soft">${s.shift}: ${k>c?'starts '+day(s.from):day(s.from)+' to '+(end?day(end):'now')+', '+d+(d===1?' day':' days')}</div>`}).reverse().join('');
+return`<div class="person"><div class="row"><b>${esc(p.name)}</b><span class="pill">${nowShift(p)}</span><span class="soft">${n} ${n===1?'job':'jobs'}</span></div><button type="button" data-n="${esc(p.name)}">Change shift</button><div style="grid-column:1/-1">${rows}${p.shifts.length>1?`<div class="soft"><b>Total: ${Object.entries(tot).map(([k,d])=>k+' '+d+(d===1?' day':' days')).join(', ')}</b></div>`:''}</div></div>`}).join('')||'<p>No one by that name.</p>'}
+function sheet(){const n=Date.now(),m=S.jobs.filter(j=>n-j.at<=D||j.replies.some(r=>n-r.at<=D)||j.log.some(l=>n-l[0]<=D)).sort((a,b)=>a.at-b.at);
+$('sbody').innerHTML=`<p>Repair & Reclamation. Made ${when(n)}. Made-up data.</p><p class="np soft" style="margin-bottom:12px">To print, open the page in its own tab and press Ctrl+P while this sheet is showing.</p><table><thead><tr><th style="width:14%">Aircraft</th><th style="width:28%">Job</th><th>Notes and responses</th><th style="width:12%">Status</th></tr></thead><tbody>${m.map(j=>`<tr><td><b>${esc(j.tail)}</b><br>${j.shift}</td><td><b>${esc(j.title)}</b>${j.jcn?'<br>JCN '+esc(j.jcn):''}${j.etic?'<br>ETIC '+when(j.etic):''}</td><td>${esc(j.notes)}${j.replies.map(r=>`<br><b>${r.shift}, ${esc(r.by)}:</b> ${esc(r.text)}`).join('')}</td><td>${j.status}</td></tr>`).join('')}</tbody></table>`;$('sheet').showModal()}
+function setup(){$('fTail').innerHTML=opts(TAILS,'All aircraft');$('fType').innerHTML=opts(TYPES,'All types');$('fShift').innerHTML=opts(SHIFTS,'All shifts');const y=new Date().getFullYear();$('fYear').innerHTML=opts([y,y-1,y-2],'All years');$('fYear').value=y;
+names()}
+function names(){$('me').innerHTML=opts(S.roster.map(p=>p.name));$('me').value=S.me;$('names').innerHTML=S.roster.map(p=>`<option value="${esc(p.name)}">`).join('')}
+$('tail').innerHTML=opts(TAILS,'Select');$('shift').innerHTML=opts(SHIFTS,'Select');$('type').innerHTML=opts(TYPES,'Select');
+$('quick').innerHTML=QUICK.map(c=>`<button type="button">${c}</button>`).join('');$('fchecks').innerHTML=CHECKS.map((c,i)=>`<label class="tick"><input type="checkbox" id="ck${i}">${esc(c)}</label>`).join('');
+['q','fTail','fType','fShift','fYear','fOpen'].forEach(i=>$(i).addEventListener('input',list));
+$('span').onclick=e=>{const b=e.target.closest('button');if(b){hours=+b.dataset.h;list()}};
+$('list').onclick=e=>{const b=e.target.closest('.job');if(b){sel=+b.dataset.id;replying=false;$('main').classList.add('show');list();if(innerWidth<900)scrollTo(0,0)}};
+$('me').onchange=e=>{S.me=e.target.value;save();toast('Now acting as '+S.me);detail()};
+$('detail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=S.jobs.find(j=>j.id===sel),a=b.dataset.a;
+if(b.id==='back'){$('main').classList.remove('show');return}
+if(a==='edit')return openForm(j);
+if(a==='close'){j.status='C/W';j.log.push([Date.now(),'C/W',S.me]);toast('Closed by '+S.me)}
+if(a==='reopen'){j.status='INW';j.log.push([Date.now(),'Reopened',S.me]);toast('Reopened by '+S.me)}
+if(a==='reply'){replying=true;detail();$('rx').focus();return}
+if(a==='noreply')replying=false;
+if(a==='post'){const t=$('rx').value.trim();if(!t){toast('Type what you did first');$('rx').focus();return}j.replies.push({at:Date.now(),shift:$('rs').value,by:S.me,people:$('rp').value.trim()||S.me,text:t});replying=false;toast('Response posted')}
+save();list()};
+$('detail').onchange=e=>{const c=e.target.dataset.c;if(c===undefined)return;S.jobs.find(j=>j.id===sel).checks[c]=e.target.checked?1:0;save();const b=$('list').querySelector('[aria-current=true] .soft');if(b)b.firstChild.textContent=b.firstChild.textContent.replace(/\d\/5/,done(S.jobs.find(j=>j.id===sel))+'/5')};
+$('new').onclick=()=>openForm();$('rosterBtn').onclick=()=>{$('rq').value='';$('merr').textContent='';$('md').value=local(Date.now()).slice(0,10);roster();$('roster').showModal()};$('sheetBtn').onclick=sheet;
+let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Click again to reset';setTimeout(()=>{sure=0;e.target.textContent='Reset demo'},3000);return}sure=0;e.target.textContent='Reset demo';S=sample();draft=null;sel=1;hours=0;$('q').value='';$('fOpen').checked=false;save();setup();list();toast('Demo reset')};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('quick').onclick=e=>{const b=e.target.closest('button');if(b)$('notes').value=($('notes').value.trim()+' '+b.textContent+'.').trim()};
+$('people').onclick=e=>{const b=e.target.closest('button');if(b){ppl.splice(+b.dataset.i,1);drawPeople()}};
+$('padd').onclick=addP;$('pname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addP()}};
+$('form').addEventListener('close',()=>{if(!editId&&draft!==false)draft=readForm();if(draft===false)draft=null});
+$('f').onsubmit=e=>{e.preventDefault();addP();const v=readForm(),miss=[['tail','Aircraft'],['shift','Shift'],['type','MX type'],['title','Discrepancy'],['notes','Notes']].filter(([k])=>!v[k].trim());
+if(miss.length){$('ferr').textContent='Still needed: '+miss.map(m=>m[1]).join(', ');$(miss[0][0]).focus();return}
+const n=Date.now(),o={tail:v.tail,shift:v.shift,type:v.type,loc:v.loc.trim(),title:v.title.trim(),notes:v.notes.trim(),jcn:v.jcn.trim(),etic:v.etic?new Date(v.etic).getTime():0,checks:v.checks,pin:v.pin,people:v.ppl},files=[...$('files').files].map(f=>f.name);
+if(editId){const j=S.jobs.find(j=>j.id===editId);Object.assign(j,o);j.files.push(...files);j.log.push([n,'Edited',S.me]);toast('Changes saved')}
+else{const id=Math.max(0,...S.jobs.map(j=>j.id))+1;S.jobs.push({id,at:n,by:S.me,status:'INW',replies:[],files,log:[[n,'Opened',S.me]],...o});sel=id;$('q').value='';['fTail','fType','fShift'].forEach(i=>$(i).value='');$('fYear').value=new Date().getFullYear();toast('Entry logged');draft=false}
+save();$('form').close();list()};
+$('rq').oninput=roster;$('plist').onclick=e=>{const n=e.target.dataset.n;if(!n)return;$('mp').value=n;$('merr').textContent='';$('ms').value=nowShift(S.roster.find(p=>p.name===n));$('roster').scrollTop=0;$('ms').focus()};
+$('ms').innerHTML=opts(SHIFTS);
+$('mv').onsubmit=e=>{e.preventDefault();const name=$('mp').value.trim(),shift=$('ms').value,[y,m,d]=$('md').value.split('-').map(Number),err=t=>$('merr').textContent=t;
+if(!name)return err('Pick or type a name first.');if(!d)return err('Pick a start date.');
+const from=new Date(y,m-1,d).getTime();let p=S.roster.find(p=>p.name.toLowerCase()===name.toLowerCase());
+if(!p)S.roster.push(p={name,shifts:[{shift,from}]});
+else{const l=p.shifts[p.shifts.length-1],same=day(l.from)===day(from);if(!same&&from<l.from)return err('The start date must be after '+day(l.from)+', when '+p.name+"'s last shift began.");
+if(l.shift===shift&&!same)return err(p.name+' is already on '+shift+'.');if(same)l.shift=shift;else p.shifts.push({shift,from})}
+err('');save();names();$('mp').value='';roster();list();toast(p.name+' set to '+shift+(from>Date.now()?' from '+day(from):''))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({open:$('form').open&&!editId,form:readForm()}));
+const start=d=>{setup();list();if(d?.open){draft=d.form;openForm()}};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
