@@ -59,6 +59,8 @@ header>div{position:relative}header h1{font-size:30px;line-height:1.05;font-weig
 <style>
 main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 24px 24px;align-items:start}
 #list{display:grid;gap:8px}.job{display:block;width:100%;height:auto;text-align:left;padding:12px 14px;font-weight:400;border-radius:10px}
+.item{position:relative}.job>.row{padding-right:40px}.dots{position:absolute;top:6px;right:6px;width:44px;min-height:44px;padding:0;border-color:transparent;background:none;font-size:22px;line-height:1}
+.menu{position:absolute;top:50px;right:8px;z-index:3;display:grid;min-width:150px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #1c060640}.menu button{border:0;text-align:left;min-height:44px}.del{color:var(--redtext)}
 .job[aria-current=true]{background:var(--tint);border-color:var(--redtext)}.job b{display:block;font-size:16px;line-height:1.3;margin:7px 0 2px}
 #detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 #detail h2{font-size:25px;line-height:1.15;margin:14px 0}.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
@@ -81,7 +83,7 @@ dialog{width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);padding
 .heads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.heads div{background:var(--tint);border-radius:10px;padding:12px;font-weight:600}.heads b{display:block;font-size:30px;line-height:1}
 .person{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.move{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;background:var(--bg);padding:14px;border-radius:10px;margin-bottom:14px}.move .err{grid-column:1/-1;margin:-4px 0}@media(max-width:600px){.move{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.move>:first-child,.move>button{grid-column:1/-1}}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:var(--red);color:#fff}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b0a0a;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}#toast:empty{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b0a0a;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:9}#toast:empty{display:none}#toast button{margin-left:14px;min-height:36px;background:var(--gold);border-color:var(--gold);color:#2b0a0a}
 @media(max-width:600px){.db{grid-template-columns:minmax(0,1fr)}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:2px 0}}
 @media print{body>*:not(#sheet){display:none!important}dialog#sheet{position:absolute;inset:0 0 auto 0;margin:0;width:100%;max-width:none;height:auto;max-height:none;overflow:visible;border-radius:0}dialog::backdrop{display:none}.dh{position:static!important}#sheet .dh button,#sheet .np{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}}
 </style>
@@ -106,6 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 </div></form></dialog>
 <dialog id="roster" aria-labelledby="rt"><div class="dh"><h2 id="rt">Set shifts</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px"><form class="move" id="mv" novalidate><div><label class="lab" for="mp">Person</label><input id="mp" list="names" autocomplete="off" placeholder="Pick or type a new name"></div><div><label class="lab" for="ms">Shift</label><select id="ms"></select></div><div><label class="lab" for="md">Starting</label><input id="md" type="date"></div><button class="go">Set shift</button><p class="err" id="merr" role="alert"></p></form><div class="heads" id="heads"></div><input id="rq" type="search" placeholder="Search a person" aria-label="Search a person" style="margin:14px 0 6px"><div id="plist"></div></div></dialog>
 <dialog id="sheet" aria-labelledby="st"><div class="dh"><h2 id="st">Turnover, last 24 hours</h2><button type="button" data-x>Close</button></div><div style="padding:18px 20px" id="sbody"></div></dialog>
+<dialog id="ask" aria-labelledby="at" style="width:min(440px,calc(100vw - 20px))"><div class="dh"><h2 id="at">Delete this job?</h2></div><div style="padding:18px 20px"><p id="askt" style="margin-bottom:18px;overflow-wrap:anywhere"></p><div class="row" style="justify-content:flex-end"><button type="button" data-x>Keep it</button><button type="button" class="go" id="yes">Delete</button></div></div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -134,7 +137,7 @@ roster:[['TSgt Voss',[['Days',400]]],['SSgt Harlow',[['Mids',300],['Days',90]]],
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}if(!S?.jobs)S=sample();
 let sel=S.jobs[0]?.id,hours=0,replying=false,editId=0,ppl=[],draft=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
+let tt;const toast=(m,undo)=>{const t=$('toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{t.textContent='';undo()};t.append(b)}clearTimeout(tt);tt=setTimeout(()=>t.textContent='',undo?10000:2600)};
 const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
 const curI=p=>Math.max(0,p.shifts.findLastIndex(s=>s.from<=Date.now())),nowShift=p=>p.shifts[curI(p)].shift,myShift=()=>{const p=S.roster.find(p=>p.name===S.me);return p?nowShift(p):'Days'};
 const pillS=j=>`<span class="pill ${j.status==='INW'?'INW':'CW'}">${j.status}</span>`,done=j=>{const v=CHECKS.map((c,i)=>i).filter(i=>shows(i,j.type));return v.filter(i=>j.checks[i]).length+'/'+v.length};
@@ -144,7 +147,7 @@ function list(){const m=match(),fs=$('fShift').value,open=m.filter(j=>j.status==
 if(!m.some(j=>j.id===sel)){sel=m[0]?.id;replying=false}
 $('count').textContent=`${m.length} ${m.length===1?'job':'jobs'}, ${open} open`+(fs?`. ${S.roster.filter(p=>nowShift(p)===fs).length} on the ${fs} roster`:'');
 document.querySelectorAll('#span button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===hours));
-$('list').innerHTML=m.map(j=>`<button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}${j.pin&&j.status==='INW'?'<span class="late">Pinned</span>':''}</span><b>${esc(j.title)}</b><span class="soft">${j.jcn?'JCN '+esc(j.jcn)+' · ':''}${done(j)} checks · ${j.replies.length} ${j.replies.length===1?'reply':'replies'}<br>${esc(last(j))}</span></button>`).join('')||'<p style="padding:24px 4px">No jobs match these filters.</p>';detail()}
+$('list').innerHTML=m.map(j=>`<div class="item"><button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}${j.pin&&j.status==='INW'?'<span class="late">Pinned</span>':''}</span><b>${esc(j.title)}</b><span class="soft">${j.jcn?'JCN '+esc(j.jcn)+' · ':''}${done(j)} checks · ${j.replies.length} ${j.replies.length===1?'reply':'replies'}<br>${esc(last(j))}</span></button><button class="dots" data-m="${j.id}" aria-label="Options for ${esc(j.title)}" aria-haspopup="menu" aria-expanded="false">⋮</button></div>`).join('')||'<p style="padding:24px 4px">No jobs match these filters.</p>';detail()}
 function detail(){const j=S.jobs.find(j=>j.id===sel),el=$('detail');if(!j){el.innerHTML='<button id="back">Back to list</button><p>Pick a job to see its details.</p>';return}
 const late=j.etic&&j.etic<Date.now()&&j.status==='INW';
 el.innerHTML=`<button id="back">Back to list</button><div class="top"><div class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}</div><div class="row"><button data-a="edit">Edit</button>${j.status==='INW'?'<button class="go" data-a="close">Close (C/W)</button>':'<button data-a="reopen">Reopen</button>'}</div></div>
@@ -176,7 +179,14 @@ $('tail').innerHTML=opts(TAILS,'Select');$('shift').innerHTML=opts(SHIFTS,'Selec
 $('quick').innerHTML=QUICK.map(c=>`<button type="button">${c}</button>`).join('');$('fchecks').innerHTML=CHECKS.map((c,i)=>`<label class="tick"><input type="checkbox" id="ck${i}">${esc(c)}</label>`).join('');
 ['q','fTail','fType','fShift','fYear','fOpen'].forEach(i=>$(i).addEventListener('input',list));
 $('span').onclick=e=>{const b=e.target.closest('button');if(b){hours=+b.dataset.h;list()}};
-$('list').onclick=e=>{const b=e.target.closest('.job');if(b){sel=+b.dataset.id;replying=false;$('main').classList.add('show');list();if(innerWidth<900)scrollTo(0,0)}};
+let delId=0;const shut=()=>{document.querySelector('.menu')?.remove();document.querySelectorAll('.dots').forEach(d=>d.setAttribute('aria-expanded',false))};
+function menu(d){const was=d.getAttribute('aria-expanded')==='true';shut();if(was)return;d.setAttribute('aria-expanded',true);d.insertAdjacentHTML('afterend','<div class="menu" role="menu"><button role="menuitem" data-do="edit">Edit</button><button role="menuitem" class="del" data-do="delete">Delete</button></div>');const n=d.nextElementSibling;n.scrollIntoView({block:'nearest'});n.firstChild.focus()}
+function act(b){const id=+b.closest('.item').querySelector('.dots').dataset.m,j=S.jobs.find(j=>j.id===id);shut();if(b.dataset.do==='edit')return openForm(j);
+delId=id;const r=j.replies.length;$('askt').textContent=j.tail+': '+j.title+'. '+(r?'Its '+(r===1?'reply':r+' replies')+' will be deleted too. ':'')+'If the work is finished, close it with C/W instead so the record stays.';$('ask').showModal()}
+$('yes').onclick=()=>{const i=S.jobs.findIndex(j=>j.id===delId);$('ask').close();if(i<0)return;const [j]=S.jobs.splice(i,1);if(sel===j.id)$('main').classList.remove('show');save();list();toast('Job deleted',()=>{S.jobs.push(j);sel=j.id;save();list();toast('Job restored')})};
+document.addEventListener('click',e=>{if(!e.target.closest('.dots,.menu'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.dots[aria-expanded=true]');shut();d?.focus()}});
+$('list').onclick=e=>{const d=e.target.closest('.dots'),a=e.target.closest('[data-do]');if(d)return menu(d);if(a)return act(a);const b=e.target.closest('.job');if(b){sel=+b.dataset.id;replying=false;$('main').classList.add('show');list();if(innerWidth<900)scrollTo(0,0)}};
 $('me').onchange=e=>{S.me=e.target.value;save();toast('Now acting as '+S.me);detail()};
 $('detail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=S.jobs.find(j=>j.id===sel),a=b.dataset.a;
 if(b.id==='back'){$('main').classList.remove('show');return}
