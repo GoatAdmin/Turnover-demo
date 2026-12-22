@@ -44,7 +44,7 @@ header>div{position:relative}header h1{font-size:30px;line-height:1.05;font-weig
 .bar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(110px,1fr)) auto;gap:10px}
 .bar2{padding:12px 24px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--red);color:#fff}
-.tick{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.tick input{width:18px;min-height:18px;height:18px;margin:0;accent-color:#b22222;flex:none}
+.tick{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}.tick[hidden]{display:none}.tick input{width:18px;min-height:18px;height:18px;margin:0;accent-color:#b22222;flex:none}
 @media(max-width:1000px){.bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px}.bar>:first-child,.bar>:last-child{grid-column:1/-1}.bar2{padding:12px 16px 0}}
 </style>
 <div class="bar">
@@ -113,6 +113,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const TAILS=['12-3456','12-7890','13-1111','14-2222','N/A'],TYPES=['Side Quest','W&T','ISO','Red Ball','Other'],SHIFTS=['Days','Swings','Mids'];
 const CHECKS=['G081','Forms','Digital 350','Paper tags','W&T slides'],QUICK=['Launched','Recovered','60 Hour C/W','120 Hour C/W','360 Hour C/W','600 Hour C/W','Ran engines','FI open'];
+// Checks listed here only show for these MX types. Every other check always shows.
+const ONLY={'Digital 350':['W&T','Side Quest'],'W&T slides':['W&T','Side Quest']},shows=(i,type)=>!ONLY[CHECKS[i]]||ONLY[CHECKS[i]].includes(type);
 const KEY='rr-turnover-v1',H=36e5,D=24*H;
 const two=n=>String(n).padStart(2,'0'),M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const day=t=>{const d=new Date(t);return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear()},hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())},when=t=>hm(t)+', '+day(t);
@@ -135,19 +137,19 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let tt;const toast=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',2600)};
 const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
 const curI=p=>Math.max(0,p.shifts.findLastIndex(s=>s.from<=Date.now())),nowShift=p=>p.shifts[curI(p)].shift,myShift=()=>{const p=S.roster.find(p=>p.name===S.me);return p?nowShift(p):'Days'};
-const pillS=j=>`<span class="pill ${j.status==='INW'?'INW':'CW'}">${j.status}</span>`,done=j=>j.checks.filter(Boolean).length;
+const pillS=j=>`<span class="pill ${j.status==='INW'?'INW':'CW'}">${j.status}</span>`,done=j=>{const v=CHECKS.map((c,i)=>i).filter(i=>shows(i,j.type));return v.filter(i=>j.checks[i]).length+'/'+v.length};
 const last=j=>{const l=j.log.filter(x=>x[1]!=='Edited').pop();return l[1]+' '+when(l[0])+' by '+l[2]};
 function match(){const q=$('q').value.trim().toLowerCase(),n=Date.now();return S.jobs.filter(j=>(!$('fTail').value||j.tail===$('fTail').value)&&(!$('fType').value||j.type===$('fType').value)&&(!$('fShift').value||j.shift===$('fShift').value)&&(!$('fYear').value||String(new Date(j.at).getFullYear())===$('fYear').value)&&(!hours||n-j.at<=hours*H)&&(!$('fOpen').checked||j.status==='INW')&&(!q||[j.title,j.jcn,j.notes,j.by,...j.people,...j.replies.flatMap(r=>[r.by,r.people,r.text])].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.pin&&b.status==='INW')-(a.pin&&a.status==='INW')||b.at-a.at)}
 function list(){const m=match(),fs=$('fShift').value,open=m.filter(j=>j.status==='INW').length;
 if(!m.some(j=>j.id===sel)){sel=m[0]?.id;replying=false}
 $('count').textContent=`${m.length} ${m.length===1?'job':'jobs'}, ${open} open`+(fs?`. ${S.roster.filter(p=>nowShift(p)===fs).length} on the ${fs} roster`:'');
 document.querySelectorAll('#span button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===hours));
-$('list').innerHTML=m.map(j=>`<button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}${j.pin&&j.status==='INW'?'<span class="late">Pinned</span>':''}</span><b>${esc(j.title)}</b><span class="soft">${j.jcn?'JCN '+esc(j.jcn)+' · ':''}${done(j)}/5 checks · ${j.replies.length} ${j.replies.length===1?'reply':'replies'}<br>${esc(last(j))}</span></button>`).join('')||'<p style="padding:24px 4px">No jobs match these filters.</p>';detail()}
+$('list').innerHTML=m.map(j=>`<button class="job" data-id="${j.id}" aria-current="${j.id===sel}"><span class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}${j.pin&&j.status==='INW'?'<span class="late">Pinned</span>':''}</span><b>${esc(j.title)}</b><span class="soft">${j.jcn?'JCN '+esc(j.jcn)+' · ':''}${done(j)} checks · ${j.replies.length} ${j.replies.length===1?'reply':'replies'}<br>${esc(last(j))}</span></button>`).join('')||'<p style="padding:24px 4px">No jobs match these filters.</p>';detail()}
 function detail(){const j=S.jobs.find(j=>j.id===sel),el=$('detail');if(!j){el.innerHTML='<button id="back">Back to list</button><p>Pick a job to see its details.</p>';return}
 const late=j.etic&&j.etic<Date.now()&&j.status==='INW';
 el.innerHTML=`<button id="back">Back to list</button><div class="top"><div class="row"><span class="tail">${esc(j.tail)}</span><span class="pill">${j.shift}</span><span class="pill">${esc(j.type)}</span>${pillS(j)}</div><div class="row"><button data-a="edit">Edit</button>${j.status==='INW'?'<button class="go" data-a="close">Close (C/W)</button>':'<button data-a="reopen">Reopen</button>'}</div></div>
 <h2>${esc(j.title)}</h2><dl><div><dt>JCN</dt><dd>${esc(j.jcn)||'None'}</dd></div><div><dt>Opened</dt><dd>${when(j.log[0][0])}<br>${esc(j.log[0][2])}</dd></div><div><dt>ETIC</dt><dd class="${late?'late':''}">${j.etic?when(j.etic)+(late?' (past due)':''):'None'}</dd></div><div><dt>Location</dt><dd>${esc(j.loc)||'None'}</dd></div><div><dt>Personnel</dt><dd>${esc(j.people.join(', '))||'None'}</dd></div>${j.files.length?`<div><dt>Files</dt><dd>${esc(j.files.join(', '))}</dd></div>`:''}</dl>
-<div class="notes">${esc(j.notes)}</div><div class="checks">${CHECKS.map((c,i)=>`<label class="tick"><input type="checkbox" data-c="${i}" ${j.checks[i]?'checked':''}>${esc(c)}</label>`).join('')}</div>
+<div class="notes">${esc(j.notes)}</div><div class="checks">${CHECKS.map((c,i)=>!shows(i,j.type)?'':`<label class="tick"><input type="checkbox" data-c="${i}" ${j.checks[i]?'checked':''}>${esc(c)}</label>`).join('')}</div>
 <div class="top" style="margin-top:18px"><h3>Responses (${j.replies.length})</h3>${replying?'':'<button class="go" data-a="reply">Reply</button>'}</div>
 ${replying?`<div class="replybox"><div class="row" style="flex-wrap:nowrap"><select id="rs" aria-label="Shift" style="width:120px;flex:none">${opts(SHIFTS)}</select><input id="rp" aria-label="Who worked it" placeholder="Who worked it" value="${esc(S.me)}"></div><textarea id="rx" rows="3" aria-label="Response" placeholder="What you did or found"></textarea><div class="row"><button class="go" data-a="post">Post</button><button data-a="noreply">Cancel</button></div></div>`:''}
 ${j.replies.map(r=>`<div class="resp"><b>${r.shift}, ${esc(r.by)}</b><p>${esc(r.text)}</p><span class="soft">Worked by ${esc(r.people)} at ${when(r.at)}</span></div>`).join('')}
@@ -155,10 +157,11 @@ ${j.replies.map(r=>`<div class="resp"><b>${r.shift}, ${esc(r.by)}</b><p>${esc(r.
 if(replying)$('rs').value=myShift()}
 function drawPeople(){$('people').innerHTML=ppl.map((p,i)=>`<button type="button" class="p" data-i="${i}" aria-label="Remove ${esc(p)}">${esc(p)} ×</button>`).join('')}
 const fields=['tail','shift','type','loc','title','notes','jcn','etic'];
-const readForm=()=>({...Object.fromEntries(fields.map(k=>[k,$(k).value])),checks:[...document.querySelectorAll('#fchecks input')].map(c=>c.checked?1:0),pin:$('pin').checked,ppl:[...ppl]});
+const readForm=()=>({...Object.fromEntries(fields.map(k=>[k,$(k).value])),checks:[...document.querySelectorAll('#fchecks input')].map((c,i)=>c.checked&&shows(i,$('type').value)?1:0),pin:$('pin').checked,ppl:[...ppl]});
+const formChecks=()=>document.querySelectorAll('#fchecks label').forEach((l,i)=>l.hidden=!shows(i,$('type').value));
 function openForm(j){editId=j?.id||0;$('f').reset();$('ferr').textContent='';$('ft').textContent=j?'Edit entry':'Log new entry';$('save').textContent=j?'Save changes':'Log entry';
 const v=j?{...j,etic:local(j.etic),ppl:[...j.people]}:draft||{shift:myShift(),checks:[],ppl:[S.me]};
-fields.forEach(k=>$(k).value=v[k]||'');$('pin').checked=!!v.pin;ppl=v.ppl;document.querySelectorAll('#fchecks input').forEach((c,i)=>c.checked=!!v.checks[i]);drawPeople();if(!$('form').open)$('form').showModal()}
+fields.forEach(k=>$(k).value=v[k]||'');$('pin').checked=!!v.pin;ppl=v.ppl;document.querySelectorAll('#fchecks input').forEach((c,i)=>c.checked=!!v.checks[i]);formChecks();drawPeople();if(!$('form').open)$('form').showModal()}
 const addP=()=>{const v=$('pname').value.trim();if(v&&!ppl.includes(v))ppl.push(v);$('pname').value='';drawPeople()};
 function roster(){const q=$('rq').value.toLowerCase();$('heads').innerHTML=SHIFTS.map(s=>`<div><b>${S.roster.filter(p=>nowShift(p)===s).length}</b>${s}</div>`).join('');
 $('plist').innerHTML=S.roster.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{const n=S.jobs.filter(j=>j.people.includes(p.name)||j.replies.some(r=>r.people.includes(p.name))).length,c=curI(p),now=Date.now(),tot={};
@@ -184,8 +187,8 @@ if(a==='reply'){replying=true;detail();$('rx').focus();return}
 if(a==='noreply')replying=false;
 if(a==='post'){const t=$('rx').value.trim();if(!t){toast('Type what you did first');$('rx').focus();return}j.replies.push({at:Date.now(),shift:$('rs').value,by:S.me,people:$('rp').value.trim()||S.me,text:t});replying=false;toast('Response posted')}
 save();list()};
-$('detail').onchange=e=>{const c=e.target.dataset.c;if(c===undefined)return;S.jobs.find(j=>j.id===sel).checks[c]=e.target.checked?1:0;save();const b=$('list').querySelector('[aria-current=true] .soft');if(b)b.firstChild.textContent=b.firstChild.textContent.replace(/\d\/5/,done(S.jobs.find(j=>j.id===sel))+'/5')};
-$('new').onclick=()=>openForm();$('rosterBtn').onclick=()=>{$('rq').value='';$('merr').textContent='';$('md').value=local(Date.now()).slice(0,10);roster();$('roster').showModal()};$('sheetBtn').onclick=sheet;
+$('detail').onchange=e=>{const c=e.target.dataset.c;if(c===undefined)return;S.jobs.find(j=>j.id===sel).checks[c]=e.target.checked?1:0;save();const b=$('list').querySelector('[aria-current=true] .soft');if(b)b.firstChild.textContent=b.firstChild.textContent.replace(/\d\/\d(?= checks)/,done(S.jobs.find(j=>j.id===sel)))};
+$('type').onchange=formChecks;$('new').onclick=()=>openForm();$('rosterBtn').onclick=()=>{$('rq').value='';$('merr').textContent='';$('md').value=local(Date.now()).slice(0,10);roster();$('roster').showModal()};$('sheetBtn').onclick=sheet;
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='Click again to reset';setTimeout(()=>{sure=0;e.target.textContent='Reset demo'},3000);return}sure=0;e.target.textContent='Reset demo';S=sample();draft=null;sel=1;hours=0;$('q').value='';$('fOpen').checked=false;save();setup();list();toast('Demo reset')};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b)$('notes').value=($('notes').value.trim()+' '+b.textContent+'.').trim()};
