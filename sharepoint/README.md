@@ -39,3 +39,7 @@ Paste `what-happened-test.txt` in place of the demo code on a test page, save, v
 2. Paste `one-paste.txt` into the Modern Script Editor. Save, republish and refresh.
 
 To update the demos later, replace the file in Documents. The page code stays the same. Anyone who can edit that file can change what the page runs, so limit who can edit it. If a numbered message shows, it says what to fix.
+
+## Making it the home page
+
+Give the page a title and publish it first. Then go to Site contents, Site Pages, the three dots beside the page, **Make homepage**. Do this again if the page is ever renamed. If Home shows a 404, the site is probably pointing at the page's old name.

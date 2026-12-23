@@ -7,10 +7,10 @@
 var LIBRARY='Shared Documents', FILE='all-demos-paste.txt';
 var host=document.getElementById('rr-all');if(!host)return;
 function say(t){host.innerHTML='<p style="font:16px \'Segoe UI\',Arial,sans-serif;padding:16px;margin:0"></p>';host.firstChild.textContent=t}
-var cut=location.pathname.toLowerCase().indexOf('/sitepages/');
-if(cut<0){say('Message 1: this page is not in Site Pages, so the code cannot tell which site it is on.');return}
+// A home page can open at the site's short address, so work out the site from either kind.
+var site=location.pathname.replace(/\/(sitepages|_layouts)\/.*$/i,'').replace(/\/[^\/]*\.aspx$/i,'').replace(/\/+$/,'');
 say('Loading the demos...');
-fetch(location.pathname.slice(0,cut)+'/'+encodeURIComponent(LIBRARY)+'/'+encodeURIComponent(FILE),{credentials:'same-origin',cache:'no-cache'}).then(function(r){
+fetch(site+'/'+encodeURIComponent(LIBRARY)+'/'+encodeURIComponent(FILE),{credentials:'same-origin',cache:'no-cache'}).then(function(r){
   if(r.status===404)throw new Error('Message 2: '+FILE+' was not found in Documents. Check the name and that it is not inside a folder.');
   if(!r.ok)throw new Error('Message 3: the site would not open '+FILE+' (code '+r.status+').');
   return r.text();
