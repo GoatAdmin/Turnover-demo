@@ -16,6 +16,7 @@
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | "Still editing? This message is normal" on the saved page | The code was saved, but the site won't run it | Ask the web part's owner or site admin. Don't try to get around the block |
+| "Step 1 worked, step 2 did not" | Scripts run, but the main code didn't start | Check that the end of the pasted code is `</script>`. If it is, press F12, open Console, and send a picture of the first red error |
 | "This demo could not start:" and a reason | One demo hit an error | Send a picture of the message |
 | Nothing at all | The code wasn't saved, or is too long for the page | Edit the page and check whether the code is still in the editor |
 | Only the start of the code is there | The editor cut it off | Paste a smaller block |
