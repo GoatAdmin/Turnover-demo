@@ -15,4 +15,4 @@ The last two are in [D23-Demo](https://github.com/GoatAdmin/D23-Demo). What you 
 - `index.html`: the turnover log. Keep `pptxgen.bundle.js` beside it (PptxGenJS 4.0.1, MIT licence). It makes the PowerPoint slide.
 - `sharepoint/`: the two files that put all three demos on one SharePoint page, with [the steps](sharepoint/README.md).
 
-Older test files were removed on 23 Dec 2026. They are still under the tag [before-cleanup-2026-12-23](https://github.com/GoatAdmin/Turnover-demo/tree/before-cleanup-2026-12-23).
+Older test files were removed on 23 Dec 2026. They are still in [the version from before the cleanup](https://github.com/GoatAdmin/Turnover-demo/tree/362e327a5faa695f044eea3e99d7570a7f2dfc6e).
