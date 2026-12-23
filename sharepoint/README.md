@@ -24,3 +24,7 @@
 | The bottom is cut off | The box is too short | Change `950px` near the top |
 
 What people type stays in their own browser. Never enter real data.
+
+## If the demos show, then disappear
+
+Paste `what-happened-test.txt` in place of the demo code on a test page, save, view the page and wait 25 seconds. A box at the bottom right says what happened. `note-for-chatgpt.md` explains each result and compares the two versions.
