@@ -35,7 +35,7 @@ Paste `what-happened-test.txt` in place of the demo code on a test page, save, v
 
 ## All three demos from one small code (use this one)
 
-1. Download `all-demos-paste.txt` and put it in the site's own **Documents** library, not inside a folder. Keep the name.
+1. Download `all-demos-paste.txt` and put it in the site's own **Documents** library, not inside a folder. Keep the name. If your computer won't download it, use Copy raw file, paste into Notepad, and save it with that name.
 2. Paste `one-paste.txt` into the Modern Script Editor. Save, republish and refresh.
 
 To update the demos later, replace the file in Documents. The page code stays the same. Anyone who can edit that file can change what the page runs, so limit who can edit it. If a numbered message shows, it says what to fix.
