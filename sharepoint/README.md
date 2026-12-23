@@ -8,14 +8,14 @@
 2. On your SharePoint site: **New > Page > Blank**. Use a full-width section if offered.
 3. Press **+** and add **Modern Script Editor**.
 4. Open its code editor. Delete anything already in it, paste, and save the editor.
-5. **Save as draft**, then look at the page outside edit mode.
+5. **Save as draft**, then look at the page outside edit mode. While you are editing, the demos never run. You only see a message saying so.
 6. If all three demos open, **Publish**.
 
 ## If it doesn't work after saving
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| "The demos did not start" | The code was saved, but the site won't run it | Ask the web part's owner or site admin. Don't try to get around the block |
+| "Still editing? This message is normal" on the saved page | The code was saved, but the site won't run it | Ask the web part's owner or site admin. Don't try to get around the block |
 | "This demo could not start:" and a reason | One demo hit an error | Send a picture of the message |
 | Nothing at all | The code wasn't saved, or is too long for the page | Edit the page and check whether the code is still in the editor |
 | Only the start of the code is there | The editor cut it off | Paste a smaller block |
