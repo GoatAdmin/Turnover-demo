@@ -18,6 +18,7 @@
 | "Still editing? This message is normal" on the saved page | The code was saved, but the site won't run it | Ask the web part's owner or site admin. Don't try to get around the block |
 | "Step 1 worked, step 2 did not" | Scripts run, but the main code didn't start | Check that the end of the pasted code is `</script>`. If it is, press F12, open Console, and send a picture of the first red error |
 | "This demo could not start:" and a reason | One demo hit an error | Send a picture of the message |
+| The demos show, then disappear | SharePoint redrew the page. Versions from before 11:15 on 23 Dec 2026 couldn't recover | Paste the newest version. If it still happens, close the page and open it again from Site Pages |
 | Nothing at all | The code wasn't saved, or is too long for the page | Edit the page and check whether the code is still in the editor |
 | Only the start of the code is there | The editor cut it off | Paste a smaller block |
 | The bottom is cut off | The box is too short | Change `950px` near the top |
