@@ -38,3 +38,5 @@ The difference: `Chat GPT Code` stops checking after 15 seconds and never rebuil
 - So the block that vanished probably ran once from the browser's memory, then the page reloaded from the saved copy and the demos didn't come back.
 - Best guess, not proven: the 140 KB paste isn't saved whole. A code fault that only shows after the reload is still possible.
 - Next: paste `paste-3-d23.txt` (45 KB) alone. If it stays after a refresh, add the other two in their own web parts.
+
+**Update, 12:33 on 23 Dec 2026:** the 45 KB D23 paste stayed on the real site, so the 140 KB paste being too long is now the likely cause. This page has no + for a second web part. `one-paste.txt` (2 KB) now loads `all-demos-paste.txt` from the site's own Documents library. Not yet tried on the real site.
