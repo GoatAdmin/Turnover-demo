@@ -32,3 +32,9 @@ The difference: `Chat GPT Code` stops checking after 15 seconds and never rebuil
 | F | The srcdoc frame is blocked | Use a written frame |
 | G | It was redrawn and recovered | Either block should work. Retest it |
 | H | Nothing was removed | The big block itself: its size, a cut-off paste, or a Console error |
+
+**Update, 12:28 on 23 Dec 2026: the result was H on the real site**
+- The page reloaded 0.7 seconds after the first run. After the reload the small test (5 KB) ran and stayed for the full 25 seconds. Nothing was moved, emptied or blocked, and both kinds of frame worked.
+- So the block that vanished probably ran once from the browser's memory, then the page reloaded from the saved copy and the demos didn't come back.
+- Best guess, not proven: the 140 KB paste isn't saved whole. A code fault that only shows after the reload is still possible.
+- Next: paste `paste-3-d23.txt` (45 KB) alone. If it stays after a refresh, add the other two in their own web parts.

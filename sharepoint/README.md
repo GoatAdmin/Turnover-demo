@@ -28,3 +28,7 @@ What people type stays in their own browser. Never enter real data.
 ## If the demos show, then disappear
 
 Paste `what-happened-test.txt` in place of the demo code on a test page, save, view the page and wait 25 seconds. A box at the bottom right says what happened. `note-for-chatgpt.md` explains each result and compares the two versions.
+
+## Smaller pastes, one demo each
+
+`paste-3-d23.txt`, `paste-1-turnover.txt` and `paste-2-wheel-tire.txt` are about 50 KB each instead of 140 KB. Put each one in its own Modern Script Editor web part. All three can sit on the same page. Add one, save, refresh, check it, then add the next.
