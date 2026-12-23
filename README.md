@@ -1,15 +1,18 @@
 # Turnover-demo
-A web part for sharepoint linked to microsoft list and aircraft trackers to provide sufficient turnover through shifts.
 
+Clickable demo of the R&R turnover log. **Everything in it is made up. Never put real data in this repository. It is public.**
 
-## Status: demo only
+| Demo | Link |
+| --- | --- |
+| Turnover log | https://goatadmin.github.io/Turnover-demo/ |
+| Wheel and tire tracker | https://goatadmin.github.io/D23-Demo/wheel-tire/ |
+| D23 accountability | https://goatadmin.github.io/D23-Demo/ |
 
-The sentence above is the goal. This version is a one-page demo that is not linked to SharePoint or a Microsoft list yet. All aircraft, names and jobs are made up.
+The last two are in [D23-Demo](https://github.com/GoatAdmin/D23-Demo). What you type stays in your own browser.
 
-**Do not enter real data.** This is not an official system. Official records stay in their system of record.
+## Files
 
-- `index.html` is the whole app. It has no build step and loads nothing from other sites. Keep `pptxgen.bundle.js` beside it.
-- What you type stays in your own browser. Nobody else sees it, and it is not sent anywhere.
-- To put it online: Settings > Pages > Deploy from a branch > `main` > `/ (root)` > Save.
-- `pptxgen.bundle.js` is PptxGenJS 4.0.1 (MIT licence, https://github.com/gitbrent/PptxGenJS). It makes the PowerPoint slide in the browser and only loads when someone clicks that button.
-- `sharepoint/all-demos-paste.txt` puts all three demos on one SharePoint page. Steps are in [sharepoint/README.md](sharepoint/README.md).
+- `index.html`: the turnover log. Keep `pptxgen.bundle.js` beside it (PptxGenJS 4.0.1, MIT licence). It makes the PowerPoint slide.
+- `sharepoint/`: the two files that put all three demos on one SharePoint page, with [the steps](sharepoint/README.md).
+
+Older test files were removed on 23 Dec 2026. They are still under the tag [before-cleanup-2026-12-23](https://github.com/GoatAdmin/Turnover-demo/tree/before-cleanup-2026-12-23).
