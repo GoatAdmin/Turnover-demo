@@ -12,3 +12,4 @@ The sentence above is the goal. This version is a one-page demo that is not link
 - What you type stays in your own browser. Nobody else sees it, and it is not sent anywhere.
 - To put it online: Settings > Pages > Deploy from a branch > `main` > `/ (root)` > Save.
 - `pptxgen.bundle.js` is PptxGenJS 4.0.1 (MIT licence, https://github.com/gitbrent/PptxGenJS). It makes the PowerPoint slide in the browser and only loads when someone clicks that button.
+- `sharepoint/all-demos-paste.txt` puts all three demos on one SharePoint page. Steps are in [sharepoint/README.md](sharepoint/README.md).

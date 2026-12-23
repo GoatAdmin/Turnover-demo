@@ -1,0 +1,24 @@
+# Put all three demos on one SharePoint page
+
+`all-demos-paste.txt` holds the turnover log, the wheel and tire tracker and the D23 accountability demo. Everything in it is made up.
+
+## Steps
+
+1. Open [all-demos-paste.txt](all-demos-paste.txt) and press the **Copy raw file** button at the top right of the code.
+2. On your SharePoint site: **New > Page > Blank**. Use a full-width section if offered.
+3. Press **+** and add **Modern Script Editor**.
+4. Open its code editor. Delete anything already in it, paste, and save the editor.
+5. **Save as draft**, then look at the page outside edit mode.
+6. If all three demos open, **Publish**.
+
+## If it doesn't work after saving
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| "The demos did not start" | The code was saved, but the site won't run it | Ask the web part's owner or site admin. Don't try to get around the block |
+| "This demo could not start:" and a reason | One demo hit an error | Send a picture of the message |
+| Nothing at all | The code wasn't saved, or is too long for the page | Edit the page and check whether the code is still in the editor |
+| Only the start of the code is there | The editor cut it off | Paste a smaller block |
+| The bottom is cut off | The box is too short | Change `950px` near the top |
+
+What people type stays in their own browser. Never enter real data.
